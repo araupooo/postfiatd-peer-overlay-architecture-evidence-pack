@@ -155,6 +155,64 @@ HARNESS PASS: all cases passed
       "case": "recent_attempt_window_seconds",
       "expected": 60,
       "pass": true
+    },
+    {
+      "actual": [
+        "pending",
+        "timeout-fail",
+        "connected"
+      ],
+      "case": "handshake_timeout",
+      "expected": [
+        "pending",
+        "timeout-fail",
+        "connected"
+      ],
+      "pass": true
+    },
+    {
+      "actual": [
+        "admitted",
+        "dropped-oversized",
+        "dropped-oversized"
+      ],
+      "case": "oversized_message_rejection",
+      "expected": [
+        "admitted",
+        "dropped-oversized",
+        "dropped-oversized"
+      ],
+      "pass": true
+    },
+    {
+      "actual": [
+        "handled",
+        "ignored-unknown"
+      ],
+      "case": "unknown_message_type_ignored",
+      "expected": [
+        "handled",
+        "ignored-unknown"
+      ],
+      "pass": true
+    },
+    {
+      "actual": [
+        "ok",
+        "ok",
+        "ok",
+        "illegal-transition",
+        "illegal-transition"
+      ],
+      "case": "connection_state_transitions",
+      "expected": [
+        "ok",
+        "ok",
+        "ok",
+        "illegal-transition",
+        "illegal-transition"
+      ],
+      "pass": true
     }
   ],
   "overall_pass": true
