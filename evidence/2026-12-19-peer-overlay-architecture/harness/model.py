@@ -223,6 +223,75 @@ def run_cases():
     # 11. Recent-attempt squelch window constant.
     record("recent_attempt_window_seconds", 60, RECENT_ATTEMPT_SECONDS)
 
+    # 12. Handshake/connect timeout: ConnectAttempt::setTimer arms 15s;
+    # onTimer fails with "Timeout" if the socket is still open and the
+    # timer was not aborted (detail/ConnectAttempt.cpp:124,155).
+    def connect_attempt(elapsed_s, completed):
+        if completed:
+            return "connected"
+        return "timeout-fail" if elapsed_s >= 15 else "pending"
+
+    record(
+        "handshake_timeout",
+        ["pending", "timeout-fail", "connected"],
+        [connect_attempt(14, False), connect_attempt(15, False),
+         connect_attempt(20, True)],
+    )
+
+    # 13. Oversized message admission: maximiumMessageSize = 64 MiB
+    # (overlay/Message.h:34); Message constructor drops >= limit, leaving
+    # an empty unsendable buffer (detail/Message.cpp:45).
+    max_msg = 64 * 1024 * 1024
+
+    def admit(size):
+        return "dropped-oversized" if size >= max_msg else "admitted"
+
+    record(
+        "oversized_message_rejection",
+        ["admitted", "dropped-oversized", "dropped-oversized"],
+        [admit(max_msg - 1), admit(max_msg), admit(max_msg + 1)],
+    )
+
+    # 14. Unknown message type: dispatch falls to onMessageUnknown
+    # (detail/ProtocolMessage.h:492), whose handler is a no-op TODO
+    # (detail/PeerImp.cpp:1070) — message ignored, connection kept.
+    known_types = {"mtPING", "mtTRANSACTION", "mtVALIDATION", "mtPROPOSAL"}
+
+    def dispatch(msg_type):
+        return "handled" if msg_type in known_types else "ignored-unknown"
+
+    record(
+        "unknown_message_type_ignored",
+        ["handled", "ignored-unknown"],
+        [dispatch("mtPING"), dispatch("mtUNKNOWN_9999")],
+    )
+
+    # 15. Connection-state transitions: Slot::State
+    # {accept, connect, connected, active, closing}
+    # (peerfinder/Slot.h:37). Legal forward path only; closing is terminal.
+    legal = {
+        "accept": {"connected", "closing"},
+        "connect": {"connected", "closing"},
+        "connected": {"active", "closing"},
+        "active": {"closing"},
+        "closing": set(),
+    }
+
+    def transition(src, dst):
+        return "ok" if dst in legal[src] else "illegal-transition"
+
+    record(
+        "connection_state_transitions",
+        ["ok", "ok", "ok", "illegal-transition", "illegal-transition"],
+        [
+            transition("connect", "connected"),
+            transition("connected", "active"),
+            transition("active", "closing"),
+            transition("closing", "active"),
+            transition("accept", "active"),
+        ],
+    )
+
     overall = all(c["pass"] for c in cases)
     return {"cases": cases, "overall_pass": overall}
 
