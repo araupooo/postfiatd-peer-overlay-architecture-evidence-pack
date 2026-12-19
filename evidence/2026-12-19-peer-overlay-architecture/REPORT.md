@@ -61,3 +61,18 @@ non-zero on any failure. Cases: `peer_table_capacity_cap`,
 - Source reading was limited to the overlay and peerfinder modules (plus
   their READMEs) at the pinned commit; other modules (resource manager,
   server handoff, validator list) may add behavior not mapped here.
+
+## Negative / transition cases
+
+Added 2026-12-19. Each case is exercised by the local harness model with
+expected-vs-actual JSON output in `logs/harness.json`; the postfiatd
+citation is the pinned-commit source the model mirrors. Label for all four:
+**verified** as local-model behavior against the cited source semantics;
+live-network behavior remains **unproven** (see "What this does not prove").
+
+| Case | Harness JSON case name | Expected vs actual | Pinned postfiatd citation |
+|---|---|---|---|
+| handshake timeout | `handshake_timeout` | pending at 14s, `timeout-fail` at 15s, `connected` if completed before expiry | `src/xrpld/overlay/detail/ConnectAttempt.cpp:124` (`timer_.expires_from_now(std::chrono::seconds(15))`), `:155` (`fail("Timeout")` in `onTimer`) |
+| oversized messages | `oversized_message_rejection` | admitted at 64MiB-1, `dropped-oversized` at 64MiB and above | `src/xrpld/overlay/Message.h:34` (`maximiumMessageSize = megabytes(64)`), `src/xrpld/overlay/detail/Message.cpp:45` (`if (messageBytes >= maximiumMessageSize)` drops the message, leaving an empty unsendable buffer) |
+| unknown message types | `unknown_message_type_ignored` | known type `handled`, unknown type `ignored-unknown`, connection kept | `src/xrpld/overlay/detail/ProtocolMessage.h:492` (dispatch to `handler.onMessageUnknown(header->message_type)`), `src/xrpld/overlay/detail/PeerImp.cpp:1070` (`PeerImp::onMessageUnknown` is a no-op TODO) |
+| connection-state transitions | `connection_state_transitions` | connect→connected→active→closing `ok`; closing→active and accept→active `illegal-transition` | `src/xrpld/peerfinder/Slot.h:37` (`enum State { accept, connect, connected, active, closing }`) |

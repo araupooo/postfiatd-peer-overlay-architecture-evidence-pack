@@ -2,7 +2,7 @@ Clean-clone transcript (local staged tree, pre-push; CI repeats this from the pu
 date: 2026-12-19
 $ git clone <staged pack> clean-clone && cd clean-clone
 $ git rev-parse HEAD
-46ec6354c0212f0ec73e8fcbb8fd8ce82d72734a
+f1f7959d4334f4a266dcb95bd77442a24375220e
 $ python3 evidence/2026-12-19-peer-overlay-architecture/harness/model.py
 HARNESS PASS: all cases passed
 {
@@ -159,6 +159,64 @@ HARNESS PASS: all cases passed
       "actual": 60,
       "case": "recent_attempt_window_seconds",
       "expected": 60,
+      "pass": true
+    },
+    {
+      "actual": [
+        "pending",
+        "timeout-fail",
+        "connected"
+      ],
+      "case": "handshake_timeout",
+      "expected": [
+        "pending",
+        "timeout-fail",
+        "connected"
+      ],
+      "pass": true
+    },
+    {
+      "actual": [
+        "admitted",
+        "dropped-oversized",
+        "dropped-oversized"
+      ],
+      "case": "oversized_message_rejection",
+      "expected": [
+        "admitted",
+        "dropped-oversized",
+        "dropped-oversized"
+      ],
+      "pass": true
+    },
+    {
+      "actual": [
+        "handled",
+        "ignored-unknown"
+      ],
+      "case": "unknown_message_type_ignored",
+      "expected": [
+        "handled",
+        "ignored-unknown"
+      ],
+      "pass": true
+    },
+    {
+      "actual": [
+        "ok",
+        "ok",
+        "ok",
+        "illegal-transition",
+        "illegal-transition"
+      ],
+      "case": "connection_state_transitions",
+      "expected": [
+        "ok",
+        "ok",
+        "ok",
+        "illegal-transition",
+        "illegal-transition"
+      ],
       "pass": true
     }
   ],
