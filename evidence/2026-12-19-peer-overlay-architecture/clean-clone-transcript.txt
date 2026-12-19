@@ -1,0 +1,175 @@
+Clean-clone transcript (local staged tree, pre-push; CI repeats this from the public repo at the exact submitted commit)
+date: 2026-12-19
+$ git clone <staged pack> clean-clone && cd clean-clone
+$ git rev-parse HEAD
+46ec6354c0212f0ec73e8fcbb8fd8ce82d72734a
+$ python3 evidence/2026-12-19-peer-overlay-architecture/harness/model.py
+HARNESS PASS: all cases passed
+{
+  "cases": [
+    {
+      "actual": [
+        "connected",
+        "connected",
+        "connected",
+        "slot-full",
+        "slot-full"
+      ],
+      "case": "peer_table_capacity_cap",
+      "expected": [
+        "connected",
+        "connected",
+        "connected",
+        "slot-full",
+        "slot-full"
+      ],
+      "pass": true
+    },
+    {
+      "actual": [
+        "a",
+        "b"
+      ],
+      "case": "deterministic_eviction_ordering",
+      "expected": [
+        "a",
+        "b"
+      ],
+      "pass": true
+    },
+    {
+      "actual": [
+        "connected",
+        "slot-full",
+        "connected",
+        "connected",
+        "connected",
+        "slot-full"
+      ],
+      "case": "inbound_outbound_slot_separation",
+      "expected": [
+        "connected",
+        "slot-full",
+        "connected",
+        "connected",
+        "connected",
+        "slot-full"
+      ],
+      "pass": true
+    },
+    {
+      "actual": [
+        "duplicate-rejected",
+        "duplicate-rejected"
+      ],
+      "case": "duplicate_connection_rejection",
+      "expected": [
+        "duplicate-rejected",
+        "duplicate-rejected"
+      ],
+      "pass": true
+    },
+    {
+      "actual": [
+        "connected",
+        "slot-full",
+        "connected-reserved"
+      ],
+      "case": "reserved_peer_slot",
+      "expected": [
+        "connected",
+        "slot-full",
+        "connected-reserved"
+      ],
+      "pass": true
+    },
+    {
+      "actual": "banned-rejected",
+      "case": "banned_peer_reconnect_block",
+      "expected": "banned-rejected",
+      "pass": true
+    },
+    {
+      "actual": "connected",
+      "case": "ban_expiry_reconnect",
+      "expected": "connected",
+      "pass": true
+    },
+    {
+      "actual": "connected",
+      "case": "manual_unban_reconnect",
+      "expected": "connected",
+      "pass": true
+    },
+    {
+      "actual": [
+        1,
+        1,
+        2,
+        3,
+        5,
+        8,
+        13,
+        21,
+        34,
+        55,
+        55,
+        55
+      ],
+      "case": "backoff_growth_with_cap",
+      "expected": [
+        1,
+        1,
+        2,
+        3,
+        5,
+        8,
+        13,
+        21,
+        34,
+        55,
+        55,
+        55
+      ],
+      "pass": true
+    },
+    {
+      "actual": [
+        "queued",
+        "queued",
+        "queued",
+        "queue-full-abort"
+      ],
+      "case": "bounded_reconnect_queue_full_abort",
+      "expected": [
+        "queued",
+        "queued",
+        "queued",
+        "queue-full-abort"
+      ],
+      "pass": true
+    },
+    {
+      "actual": 10,
+      "case": "default_outbound_target",
+      "expected": 10,
+      "pass": true
+    },
+    {
+      "actual": 60,
+      "case": "recent_attempt_window_seconds",
+      "expected": 60,
+      "pass": true
+    }
+  ],
+  "overall_pass": true
+}
+harness exit=0
+$ cd evidence/2026-12-19-peer-overlay-architecture && sha256sum -c MANIFEST.sha256
+REPORT.md: OK
+INDEX.md: OK
+harness/model.py: OK
+logs/harness.json: OK
+logs/harness.log: OK
+manifest exit=0
+Note: MANIFEST.sha256 was regenerated after this transcript was captured so that it also covers clean-clone-transcript.txt; CI verifies the final manifest, including the transcript, from a public clean clone at the submitted commit.
